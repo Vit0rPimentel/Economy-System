@@ -1,0 +1,25 @@
+.table {
+    background-color: transparent !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 0;
+}
+
+.table thead th,
+.table-light th {
+    background-color: var(--bg-card) !important;
+    color: var(--economy-yellow) !important;
+    border-bottom: 2px solid var(--border-color) !important;
+    border-top: none !important;
+}
+
+.table tbody tr,
+.table tbody td {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover td {
+    background-color: var(--bg-input) !important;
+}

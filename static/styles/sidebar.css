@@ -1,0 +1,20 @@
+.sidebar-bg {
+    background-color: var(--bg-card) !important;
+    border-right: 1px solid var(--border-color) !important;
+}
+
+.nav-link {
+    color: var(--text-muted) !important;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    padding: 10px 15px;
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+}
+
+.nav-link:hover,
+.nav-link.fw-bold {
+    background-color: var(--bg-input) !important;
+    color: var(--text-primary) !important;
+    border-left: 4px solid var(--economy-yellow);
+}

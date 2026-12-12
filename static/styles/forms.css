@@ -1,0 +1,23 @@
+.form-label {
+    color: var(--text-muted) !important;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    background-color: var(--bg-input) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 1;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bg-hover) !important;
+    border-color: var(--economy-yellow) !important;
+    box-shadow: 0 0 0 2px rgba(220, 163, 38, 0.3) !important;
+}

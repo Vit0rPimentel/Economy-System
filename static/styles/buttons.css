@@ -1,0 +1,31 @@
+/* Botões Primários (Amarelos) */
+.btn-primary {
+    background-color: var(--economy-yellow) !important;
+    border-color: var(--economy-yellow) !important;
+    color: #111827 !important;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    background-color: var(--economy-yellow-hover) !important;
+    border-color: var(--economy-yellow-hover) !important;
+}
+
+/* Botões de Ação Secundários */
+.btn-light,
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-danger {
+    background-color: var(--bg-input) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.btn-light:hover,
+.btn-outline-secondary:hover,
+.btn-outline-primary:hover,
+.btn-outline-danger:hover {
+    background-color: var(--bg-hover) !important;
+    color: #ffffff !important;
+}

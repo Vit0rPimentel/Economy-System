@@ -1,0 +1,29 @@
+:root {
+    --bg-dark: #202428;        /* Cinza ardósia escuro (fundo da página) */
+    --bg-card: #2b3035;        /* Cartões ligeiramente mais claros */
+    --bg-input: #373d43;       /* Caixas de texto confortáveis */
+    --bg-hover: #4b5563;       /* Destaque em hover e foco */
+    --text-primary: #e5e7eb;   /* Branco suave, não ofuscante */
+    --text-muted: #9ca3af;     /* Cinza médio para textos secundários */
+    --economy-yellow: #dca326; /* Amarelo mostarda/dourado */
+    --economy-yellow-hover: #ca8a04;
+    --border-color: #373d43;   /* Bordas discretas */
+
+    --font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body, .main-bg {
+    background-color: var(--bg-dark) !important;
+    color: var(--text-primary) !important;
+    font-family: var(--font-family);
+}
+
+/* Textos Principais (Claros) */
+h1, h2, h3, h4, h5, h6, .text-dark {
+    color: var(--text-primary) !important;
+}
+
+/* Textos Destaque (Amarelo Suave) */
+.text-success, .text-primary {
+    color: var(--economy-yellow) !important;
+}
