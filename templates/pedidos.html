@@ -1,239 +1,194 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
+{% extends 'base.html' %}
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Economy Embalagens | Novo Pedido</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+{% block title %}Economy Embalagens | Novo Pedido{% endblock %}
 
-    <link rel="stylesheet" href="/static/styles/index.css">
+{% block content %}
+<div class="row">
+    <!-- Coluna Esquerda: Controles de Inserção -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white pb-0">
+                <h5 class="mb-3 text-primary">1. Lançamento</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">Clientes</label>
+                    <select class="form-select" id="clienteSelect">
+                        <option value="">Selecione o Cliente</option>
+                        {% for cliente in clientes %}
+                            <option value="{{ cliente.id }}"
+                                    data-cnpj="{{ cliente.cpf_cnpj }}"
+                                    data-endereco="{{ cliente.endereco }}, {{ cliente.bairro }} fone: {{ cliente.telefone }}">
+                                    {{ cliente.id }} - {{ cliente.nome_razao }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-</head>
-<body>
-    <div class="container-fluid">
-    <div class="row vh-100">
-        
-        <!-- 1. BARRA LATERAL (SIDEBAR) -->
-        <nav class="col-md-2 sidebar-bg d-flex flex-column p-4 border-end">
-            <h4 class="mb-5 text-success fw-bold">Economy System</h4>
-            
-            <ul class="nav flex-column">
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-dark fw-bold" href="/">Resumo de Vendas</a>
-                </li>
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-dark" href="/pedidos">Novo Pedido</a>
-                </li>
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-dark" href="/clientes">Clientes</a>
-                </li>
-            </ul>
-        </nav>
+                <hr class="text-muted">
 
-        <!-- 2. CONTEÚDO PRINCIPAL -->
-        <main class="col-md-10 p-5 main-bg">
-            
-                 <div class="row">
-            <!-- Coluna Esquerda: Controles de Inserção -->
-             <div class="col-md-4">
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-white pb-0">
-                        <h5 class="mb-3 text-primary">1. Lançamento</h5>
-                    </div>
-                    <div class="card-body">
-                        <!-- Seleção de Cliente -->
-                         <!-- Seleção de Cliente -->
-                        <div class="mb-4">
-                            <label class="form-label text-muted small fw-bold">Clientes</label>
-                            <select class="form-select" id="clienteSelect">
-                                <option value="">Selecione o Cliente</option>
-                                {% for cliente in clientes %}
-                                    <option value="{{ cliente.id }}" 
-                                            data-cnpj="{{ cliente.cpf_cnpj }}" 
-                                            data-endereco="{{ cliente.endereco }}, {{ cliente.bairro }} fone: {{ cliente.telefone }}">
-                                            {{ cliente.id }} - {{ cliente.nome_razao }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        
-                        <hr class="text-muted">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Produtos</label>
+                    <select class="form-select mb-3" id="produtoSelect">
+                        <option value="">Buscar produto no estoque</option>
+                        {% for produto in produtos %}
+                            <option value="{{ produto.id }}" data-nome="{{ produto.nome }}" data-preco="{{ produto.venda }}">
+                                {{ produto.nome }} (Estoque: {{ produto.quantidade }})
+                            </option>
+                        {% endfor %}
+                    </select>
 
-                        <!-- Area que iremos adicionar os Produtos cadastrados -->
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-bold">Produtos</label>
-                            <select class="form-select mb-3" id="produtoSelect">
-                                <option value="">Buscar produto no estoque</option>
-                                {% for produto in produtos %}
-                                    <option value="{{ produto.id }}" data-nome="{{ produto.nome }}" data-preco="{{ produto.venda }}">
-                                        {{ produto.nome }} (Estoque: {{ produto.quantidade }})
-                                    </option>
-                                {% endfor %}
-                            </select>
-
-                            <div class="d-flex gap-2 mb-3">
-                                 <input type="number" class="form-control w-25" id="quantidadeProduto"        placeholder="Qtd" min="1">
-                                 <input type="number" class="form-control w-25" id="descontoProduto" placeholder="Desc. R$" min="0" step="0.01">
-                                 <button type="button" class="btn btn-primary w-50" id="btnAdicionarProduto">Adicionar Item</button>
-                            </div>
-                         </div>
+                    <div class="d-flex gap-2 mb-3">
+                        <input type="number" class="form-control w-25" id="quantidadeProduto" placeholder="Qtd" min="1">
+                        <input type="number" class="form-control w-25" id="descontoProduto" placeholder="Desc. R$" min="0" step="0.01">
+                        <button type="button" class="btn btn-primary w-50" id="btnAdicionarProduto">Adicionar Item</button>
                     </div>
                 </div>
-             </div>
-
-             <!-- Coluna Direita: O Carrinho de Compras -->
-             <div class="col-md-8">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-white pb-0">
-                        <h5 class="mb-3 text-primary">2. Resumo do Pedido</h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive carrinho-container">
-                            <table class="table table-hover mt-3" id="tabelaCarrinho">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Produtos</th>
-                                        <th class="text-center">Qtd</th>
-                                        <th class="text-end">Vlr. Unit.</th>
-                                        <th class="text-end">Desconto</th>
-                                        <th class="text-end">Subtotal</th>
-                                        <th class="text-center">Ação</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- O JavaScript vai inserir as linhas aqui -->
-                                     <tr id="linhaVazia">
-                                        <td colspan="6" class="text-center text-muted py-4">Nenhum produto adicionado ao pedido ainda.</td>
-                                     </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Nova Caixa de Observações na Tela -->
-                     <div class="px-3 pb-3 border-top mt-3 pt-3">
-                        <label for="obsPedidoTela" class="form-label text-muted small fw-bold">Observações do pedido</label>
-                        <textarea class="form-control" id="obsPedidoTela" rows="2" placeholder="Ex:Pedido ENTREGUE ...."></textarea>
-                     </div>
-
-                     <!-- Controle Financeiro -->
-                    <div class="row mt-4 pt-3 border-top" style="border-color: var(--border-color) !important;">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Forma de Pagamento</label>
-                            <select class="form-select mb-3" id="formaPagamento">
-                                <option value="dinheiro">Dinheiro</option>
-                                <option value="pix">Pix</option>
-                                <option value="prazo">A Prazo (Fiado)</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-bold">Status do Pagamento</label>
-                            <select class="form-select mb-3" id="statusPagamento">
-                                <option value="pago">Pago</option>
-                                <option value="pendente">Pendente (A Receber)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Rodapé com Totais e Botão de Gerar PDF -->
-                     <div class="card-footer d-flex justify-content-between align-items-center p-3 border-top-0">
-                        <h3 class="mb-0 text-dark fw-bold">Total: <span class="text-success" id="valorTotalPedido">0,00</span></h3>
-                        <div>
-                            <button type="button" class="btn btn-outline-danger me-2" id="btnLimparPedido">Limpar</button>
-                            <button type="button" class="btn btn-primary px-4 fw-bold me-2" id="btnSalvarPedido">Salvar Pedido</button>
-                            <button type="button" class="btn btn-success px-4 fw-bold" id="btnGerarPdf">Gerar PDF do Pedido</button>
-                        </div>
-                     </div>   
-                </div>
-             </div>
-         </div>
+            </div>
+        </div>
     </div>
-    
-    <div id="documentoPdf" class="d-none bg-white text-dark p-4 molde-pdf">
-        <div class="text-center border-bottom pb-3 mb-3">
-            <h2 class="mb-0 fw-bold">Economy Embalagens</h2>
-            <p class="mb-0 fw-bold">Cnpj: 28.579.840/0001-70 | I.E: 284247405</p>
-            <p class="small">RUA José Mauricio, 0 Los Angeles - Campo Grande/MS </p>
-            <h4 class="mt-3 fw-bold text-decoration-underline">PEDIDO</h4>
-        </div>
 
-        <div class="mb-3 text-uppercase fonte-canhoto">
-            <table class="tabela-cliente-pdf">
-                <tr>
-                    <td>CLIENTE...:</td>
-                    <td><span id="pdfClienteNome"></span></td>
-                </tr>
-                <tr>
-                    <td>CPF/CNPJ..:</td>
-                    <td><span id="pdfClienteCnpj"></span></td>
-                </tr>
-                <tr>
-                    <td>ENDEREÇO..:</td>
-                    <td><span id="pdfClienteEndereco"></span></td>
-                </tr>
-                <tr>
-                    <td>ENTREGA...:</td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <td>CONSULTOR.:</td>
-                    <td>ADMIN</td>
-                </tr>
-            </table>
+    <!-- Coluna Direita: O Carrinho de Compras -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white pb-0">
+                <h5 class="mb-3 text-primary">2. Resumo do Pedido</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive carrinho-container">
+                    <table class="table table-hover mt-3" id="tabelaCarrinho">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produtos</th>
+                                <th class="text-center">Qtd</th>
+                                <th class="text-end">Vlr. Unit.</th>
+                                <th class="text-end">Desconto</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="linhaVazia">
+                                <td colspan="6" class="text-center text-muted py-4">Nenhum produto adicionado ao pedido ainda.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Observações -->
+            <div class="px-3 pb-3 border-top mt-3 pt-3">
+                <label for="obsPedidoTela" class="form-label text-muted small fw-bold">Observações do pedido</label>
+                <textarea class="form-control" id="obsPedidoTela" rows="2" placeholder="Ex: Pedido ENTREGUE..."></textarea>
+            </div>
+
+            <!-- Controle Financeiro -->
+            <div class="row mx-0 px-2 mt-2 pt-3 border-top" style="border-color: var(--border-color) !important;">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Forma de Pagamento</label>
+                    <select class="form-select mb-3" id="formaPagamento">
+                        <option value="dinheiro">Dinheiro</option>
+                        <option value="pix">Pix</option>
+                        <option value="prazo">A Prazo (Fiado)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Status do Pagamento</label>
+                    <select class="form-select mb-3" id="statusPagamento">
+                        <option value="pago">Pago</option>
+                        <option value="pendente">Pendente (A Receber)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Rodapé -->
+            <div class="card-footer d-flex justify-content-between align-items-center p-3 border-top-0">
+                <h3 class="mb-0 text-dark fw-bold">Total: <span class="text-success" id="valorTotalPedido">0,00</span></h3>
+                <div>
+                    <button type="button" class="btn btn-outline-danger me-2" id="btnLimparPedido">Limpar</button>
+                    <button type="button" class="btn btn-primary px-4 fw-bold me-2" id="btnSalvarPedido">Salvar Pedido</button>
+                    <button type="button" class="btn btn-success px-4 fw-bold" id="btnGerarPdf">Gerar PDF do Pedido</button>
+                </div>
+            </div>
         </div>
-        
-        <!-- Tabela de Produtos -->
-        <table class="table table-sm table-bordered mt-4">
-            <thead class="table-light">
-                <tr>
-                    <th style="width: 45%;">Descrição</th>
-                    <th style="width: 10%;" class="text-center">Qnt</th>
-                    <th style="width: 15%;" class="text-end">Unitário</th>
-                    <th style="width: 15%;" class="text-end">Desconto</th>
-                    <th style="width: 15%;" class="text-end">Total</th>
-                </tr>
-            </thead>
-            <tbody id="corpoTabelaPdf">
-                    <!-- O JavaScript vai injetar os itens aqui dentro -->
-            </tbody>
+    </div>
+</div>
+
+<!-- Molde oculto do PDF -->
+<div id="documentoPdf" class="d-none bg-white text-dark p-4 molde-pdf">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <h2 class="mb-0 fw-bold">Economy Embalagens</h2>
+        <p class="mb-0 fw-bold">Cnpj: 28.579.840/0001-70 | I.E: 284247405</p>
+        <p class="small">RUA José Mauricio, 0 Los Angeles - Campo Grande/MS</p>
+        <h4 class="mt-3 fw-bold text-decoration-underline">PEDIDO</h4>
+    </div>
+
+    <div class="mb-3 text-uppercase fonte-canhoto">
+        <table class="tabela-cliente-pdf">
+            <tr>
+                <td>CLIENTE...:</td>
+                <td><span id="pdfClienteNome"></span></td>
+            </tr>
+            <tr>
+                <td>CPF/CNPJ..:</td>
+                <td><span id="pdfClienteCnpj"></span></td>
+            </tr>
+            <tr>
+                <td>ENDEREÇO..:</td>
+                <td><span id="pdfClienteEndereco"></span></td>
+            </tr>
+            <tr>
+                <td>ENTREGA...:</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>CONSULTOR.:</td>
+                <td>ADMIN</td>
+            </tr>
         </table>
-        
-        <!-- Rodapé com Observações e Total -->
-        <div class="mt-4 pt-3 border-top row">
-            <div class="col-8">
-                <p class="small mb-1 fw-bold">Observações</p>
-                <p class="small mb-2 text-uppercase fw-bold" id="obsPedidoPdf"></p>
-                <p class="small text-muted">É vedada a autenticação deste Documento.</p>
-            </div>
-            <div class="col-4 text-end">
-                <h4 class="fw-bold">Total: <span id="totalPdf">R$ 0,00</span></h4>
+    </div>
+
+    <table class="table table-sm table-bordered mt-4">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 45%;">Descrição</th>
+                <th style="width: 10%;" class="text-center">Qnt</th>
+                <th style="width: 15%;" class="text-end">Unitário</th>
+                <th style="width: 15%;" class="text-end">Desconto</th>
+                <th style="width: 15%;" class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody id="corpoTabelaPdf"></tbody>
+    </table>
+
+    <div class="mt-4 pt-3 border-top row">
+        <div class="col-8">
+            <p class="small mb-1 fw-bold">Observações</p>
+            <p class="small mb-2 text-uppercase fw-bold" id="obsPedidoPdf"></p>
+            <p class="small text-muted">É vedada a autenticação deste Documento.</p>
+        </div>
+        <div class="col-4 text-end">
+            <h4 class="fw-bold">Total: <span id="totalPdf">R$ 0,00</span></h4>
+        </div>
+    </div>
+
+    <div class="row mt-5 pt-5 text-center">
+        <div class="col-5">
+            <div class="border-top border-dark mx-2 pt-2 fw-bold text-uppercase texto-assinatura">
+                ECONOMY EMBALAGENS
             </div>
         </div>
-
-        <div class="row mt-5 pt-5 text-center">
-            <div class="col-5">
-                <div class="border-top border-dark mx-2 pt-2 fw-bold text-uppercase texto-assinatura">
-                  ECONOMY EMBALAGENS
-                </div>
-            </div>
-            <div class="col-2"></div>
-            <div class="col-5">
-                <div class="border-top border-dark mx-2 pt-2 fw-bold text-uppercase texto-assinatura" id="assinaturaClientePdf">
-                    ASSINATURA DO CLIENTE
-                </div>
+        <div class="col-2"></div>
+        <div class="col-5">
+            <div class="border-top border-dark mx-2 pt-2 fw-bold text-uppercase texto-assinatura" id="assinaturaClientePdf">
+                ASSINATURA DO CLIENTE
             </div>
         </div>
     </div>
-            
-        </main>
+</div>
+{% endblock %}
 
-        
-
-    
-    <!-- Biblioteca geradora de PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="/static/js/pedidos.js"></script>
-
-</body>
-</html>
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="/static/js/pedidos.js"></script>
+{% endblock %}

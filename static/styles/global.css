@@ -27,3 +27,7 @@ h1, h2, h3, h4, h5, h6, .text-dark {
 .text-success, .text-primary {
     color: var(--economy-yellow) !important;
 }
+
+.text-muted {
+    color: #adb5bd !important;
+}
