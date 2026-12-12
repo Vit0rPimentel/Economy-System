@@ -15,21 +15,21 @@
 
             <!-- BARRA LATERAL ÚNICA (SIDEBAR) -->
             <nav class="col-md-2 sidebar-bg d-flex flex-column p-4 border-end">
-                <h4 class="mb-5 text-success fw-bold">Economy System</h4>
+                <h4 class="mb-4 text-success fw-bold">Economy System</h4>
+
+                <!-- Botão principal em destaque -->
+                <a href="/pedidos" class="btn btn-primary w-100 mb-4 py-2 fw-bold">
+                    + Novo Pedido
+                </a>
 
                 <ul class="nav flex-column">
-                    <li class="nav-item mb-3">
-                        <a class="nav-link text-dark {% if request.path == '/' %}fw-bold{% endif %}" href="/">
-                            Resumo de Vendas
+                    <li class="nav-item mb-2">
+                        <a class="nav-link {% if request.path == '/' %}fw-bold{% endif %}" href="/">
+                            Estoque / Produtos
                         </a>
                     </li>
-                    <li class="nav-item mb-3">
-                        <a class="nav-link text-dark {% if request.path == '/pedidos' %}fw-bold{% endif %}" href="/pedidos">
-                            Novo Pedido
-                        </a>
-                    </li>
-                    <li class="nav-item mb-3">
-                        <a class="nav-link text-dark {% if request.path == '/clientes' %}fw-bold{% endif %}" href="/clientes">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link {% if request.path == '/clientes' %}fw-bold{% endif %}" href="/clientes">
                             Clientes
                         </a>
                     </li>
