@@ -252,3 +252,17 @@ document.getElementById('btnSalvarPedido').addEventListener('click', function(){
         alert("Ocorreu um erro ao contactar o servidor.");
     });
 });
+
+// Muda o status automaticamente para Pendente quando escolher Carteira ou Boleto
+const selectFormaPagamento = document.getElementById('formaPagamento');
+const selectStatusPagamento = document.getElementById('statusPagamento');
+
+if (selectFormaPagamento && selectStatusPagamento) {
+    selectFormaPagamento.addEventListener('change', () => {
+        if (selectFormaPagamento.value === 'Carteira' || selectFormaPagamento.value === 'Boleto') {
+            selectStatusPagamento.value = 'pendente';
+        } else {
+            selectStatusPagamento.value = 'pago';
+        }
+    });
+}

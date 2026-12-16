@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Histórico de Pedidos e A Receber - Economy System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold mb-1">Histórico de Pedidos e Contas a Receber</h2>
+        <p class="text-muted mb-0">Acompanhe vendas concluídas, pagamentos pendentes e realize cobranças rápidas.</p>
+    </div>
+</div>
+
+<!-- CARDS DE RESUMO -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <span class="text-muted small">Total Vendido</span>
+            <h4 class="fw-bold mb-0 mt-1">R$ {{ "%.2f"|format(total_vendido)|replace('.', ',') }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <span class="text-muted small">Total Recebido (Pago)</span>
+            <h4 class="fw-bold text-success mb-0 mt-1">R$ {{ "%.2f"|format(total_recebido)|replace('.', ',') }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <span class="text-muted small">A Receber (Pendente / Fiado)</span>
+            <h4 class="fw-bold text-danger mb-0 mt-1">R$ {{ "%.2f"|format(total_pendente)|replace('.', ',') }}</h4>
+        </div>
+    </div>
+</div>
+
+<!-- FILTROS E TABELA -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-sm btn-primary filtro-status active" data-status="todos">Todos</button>
+            <button type="button" class="btn btn-sm btn-outline-success filtro-status" data-status="pago">Pagos</button>
+            <button type="button" class="btn btn-sm btn-outline-danger filtro-status" data-status="pendente">Pendentes</button>
+        </div>
+
+        <input type="text" id="pesquisaHistorico" class="form-control w-auto" style="min-width: 260px;" placeholder="Buscar por cliente ou nº do pedido...">
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="tabelaHistoricoPedidos">
+                <thead class="table-light">
+                    <tr>
+                        <th>#ID</th>
+                        <th>Data</th>
+                        <th>Cliente</th>
+                        <th>Pagamento</th>
+                        <th>Status</th>
+                        <th class="text-end">Valor Total</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pedidos %}
+                    <tr data-status="{{ p.status_pagamento }}">
+                        <td class="fw-bold">#{{ p.id }}</td>
+                        <td>{{ p.data_pedido }}</td>
+                        <td>{{ p.cliente_nome }}</td>
+                        <td class="text-capitalize">{{ p.forma_pagamento }}</td>
+                        <td>
+                            {% if p.status_pagamento == 'pago' %}
+                                <span class="badge bg-danger">Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end fw-bold">
+                            R$ {{ "%.2f"|format(p.valor_total or 0)|replace('.', ',') }}
+                        </td>
+                        <td class="text-center">
+                            {% if p.status_pagamento != 'pago' %}
+                                <button class="btn btn-sm btn-success me-1" onclick="darBaixaPedido({{ p.id }})">
+                                    Dar Baixa
+                                </button>
+                                <button class="btn btn-sm btn-outline-success"
+                                        onclick="cobrarWhatsApp('{{ p.cliente_nome }}', '{{ p.cliente_telefone }}', '{{ "%.2f"|format(p.valor_total or 0)|replace(".", ",") }}', {{ p.id }})">
+                                    WhatsApp
+                                </button>
+                            {% else %}
+                                <span class="text-muted small">Quitado</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Nenhum pedido registado ainda.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/historico_pedidos.js"></script>
+{% endblock %}

@@ -34,6 +34,11 @@
                         </a>
                     </li>
                     <li class="nav-item mb-2">
+                        <a class="nav-link {% if request.path == '/pedidos/historico' %}fw-bold{% endif %}" href="/pedidos/historico">
+                             Histórico / A Receber
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
                         <a class="nav-link {% if request.path == '/despesas' %}fw-bold{% endif %}" href="/despesas">
                             Despesas / Perdas
                         </a>

@@ -89,3 +89,67 @@ def salvar_pedido():
         return jsonify({"erro": str(e)}), 500
     finally:
         conexao.close()
+
+@pedidos_bp.route('/pedidos/historico')
+def historico_pedidos():
+    conexao = conectar()
+    lista_pedidos = conexao.execute('''
+        SELECT
+            p.id,
+            p.data_pedido,
+            p.valor_total,
+            p.forma_pagamento,
+            p.status_pagamento,
+            COALESCE(c.nome_razao, 'Cliente não informado') AS cliente_nome,
+            COALESCE(c.telefone, '') AS cliente_telefone
+        FROM pedidos p
+        LEFT JOIN clientes c ON p.cliente_id = c.id
+        ORDER BY p.data_pedido DESC, p.id DESC
+    ''').fetchall()
+    conexao.close()
+
+    total_vendido = sum(float(p['valor_total'] or 0) for p in lista_pedidos)
+    total_recebido = sum(
+        float(p['valor_total'] or 0) for p in lista_pedidos
+        if p['status_pagamento'] == 'pago'
+    )
+    total_pendente = sum(
+        float(p['valor_total'] or 0) for p in lista_pedidos
+        if p['status_pagamento'] != 'pago'
+    )
+
+    return render_template(
+        'historico_pedidos.html',
+        pedidos=lista_pedidos,
+        total_vendido=total_vendido,
+        total_recebido=total_recebido,
+        total_pendente=total_pendente
+    )
+
+
+@pedidos_bp.route('/pedidos/baixar/<int:id>', methods=['POST'])
+def baixar_pedido(id):
+    conexao = conectar()
+    cursor = conexao.cursor()
+
+    try:
+        pedido = cursor.execute(
+            'SELECT id, status_pagamento FROM pedidos WHERE id = ?',
+            (id,)
+        ).fetchone()
+
+        if not pedido:
+            return jsonify({"erro": "Pedido não encontrado."}), 404
+
+        cursor.execute(
+            "UPDATE pedidos SET status_pagamento = 'pago' WHERE id = ?",
+            (id,)
+        )
+        conexao.commit()
+        return jsonify({"sucesso": True, "mensagem": f"Pedido #{id} marcado como pago!"})
+
+    except Exception as e:
+        conexao.rollback()
+        return jsonify({"erro": str(e)}), 500
+    finally:
+        conexao.close()
