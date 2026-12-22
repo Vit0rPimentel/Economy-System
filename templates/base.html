@@ -24,7 +24,12 @@
 
                 <ul class="nav flex-column">
                     <li class="nav-item mb-2">
-                        <a class="nav-link {% if request.path == '/' %}fw-bold{% endif %}" href="/">
+                        <a class="nav-link {% if request.path == '/dashboard' %}fw-bold{% endif %}" href="/dashboard">
+                            Dashboard / Resultado
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link {% if request.path == '/produtos' %}fw-bold{% endif %}" href="/produtos">
                             Estoque / Produtos
                         </a>
                     </li>

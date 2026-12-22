@@ -4,7 +4,7 @@ from database.db import conectar
 produtos_bp = Blueprint('produtos', __name__)
 
 
-@produtos_bp.route('/')
+@produtos_bp.route('/produtos')
 def home():
     conexao = conectar()
     lista_produtos = conexao.execute('SELECT * FROM produtos').fetchall()

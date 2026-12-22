@@ -67,6 +67,8 @@
                         <td class="text-capitalize">{{ p.forma_pagamento }}</td>
                         <td>
                             {% if p.status_pagamento == 'pago' %}
+                                <span class="badge bg-success">Pago</span>
+                            {% else %}
                                 <span class="badge bg-danger">Pendente</span>
                             {% endif %}
                         </td>

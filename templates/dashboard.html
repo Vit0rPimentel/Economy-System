@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Financeiro - Economy System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard e Resultado Financeiro</h2>
+            <p class="text-muted mb-0">Visão geral do faturamento, lucro líquido real, contas a receber e estoque.</p>
+        </div>
+        <a href="/pedidos" class="btn btn-primary fw-bold px-4">+ Novo Pedido</a>
+    </div>
+</div>
+
+<!-- LINHA 1: INDICADORES PRINCIPAIS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 h-100">
+            <span class="text-muted small">Faturamento Total</span>
+            <h4 class="fw-bold mb-1 mt-1">R$ {{ "%.2f"|format(total_vendido)|replace('.', ',') }}</h4>
+            <small class="text-success">Recebido: R$ {{ "%.2f"|format(total_recebido)|replace('.', ',') }}</small>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 h-100">
+            <span class="text-muted small">Lucro Líquido Real</span>
+            <h4 class="fw-bold mb-1 mt-1 {% if lucro_liquido >= 0 %}text-success{% else %}text-danger{% endif %}">
+                R$ {{ "%.2f"|format(lucro_liquido)|replace('.', ',') }}
+            </h4>
+            <small class="text-muted">Lucro Bruto: R$ {{ "%.2f"|format(lucro_bruto)|replace('.', ',') }}</small>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 h-100">
+            <span class="text-muted small">A Receber (Na Rua)</span>
+            <h4 class="fw-bold text-danger mb-1 mt-1">R$ {{ "%.2f"|format(total_pendente)|replace('.', ',') }}</h4>
+            <small class="text-muted">Pedidos pendentes / carteira</small>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 h-100">
+            <span class="text-muted small">Dinheiro Parado em Estoque</span>
+            <h4 class="fw-bold text-warning mb-1 mt-1">R$ {{ "%.2f"|format(valor_em_estoque)|replace('.', ',') }}</h4>
+            <small class="text-muted">Calculado pelo preço de custo</small>
+        </div>
+    </div>
+</div>
+
+<!-- LINHA 2: RAIO-X DO RESULTADO (BRUTO x LÍQUIDO) -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0 text-primary">Raio-X do Resultado (Lucro Bruto vs. Lucro Líquido)</h5>
+    </div>
+    <div class="card-body">
+        <div class="row text-center g-3">
+            <div class="col-md-3">
+                <span class="text-muted small d-block">Vendas Totais</span>
+                <strong class="fs-5 text-light">R$ {{ "%.2f"|format(total_vendido)|replace('.', ',') }}</strong>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small d-block">(-) Custo das Mercadorias</span>
+                <strong class="fs-5 text-warning">R$ {{ "%.2f"|format(custo_mercadorias)|replace('.', ',') }}</strong>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small d-block">(-) Despesas + Avarias</span>
+                <strong class="fs-5 text-danger">R$ {{ "%.2f"|format(total_saidas)|replace('.', ',') }}</strong>
+                <small class="text-muted d-block">
+                    Op.: R$ {{ "%.2f"|format(total_despesas_op)|replace('.', ',') }} | Perdas: R$ {{ "%.2f"|format(total_perdas)|replace('.', ',') }}
+                </small>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small d-block">(=) Lucro Líquido</span>
+                <strong class="fs-5 {% if lucro_liquido >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    R$ {{ "%.2f"|format(lucro_liquido)|replace('.', ',') }}
+                </strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LINHA 3: CONTAS A COBRAR + ALERTA DE ESTOQUE BAIXO -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-danger">Contas a Cobrar (Pendentes)</h5>
+                <a href="/pedidos/historico" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#ID</th>
+                                <th>Cliente</th>
+                                <th>Pagamento</th>
+                                <th class="text-end">Valor</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in pendentes %}
+                            <tr>
+                                <td class="fw-bold">#{{ p.id }}</td>
+                                <td>{{ p.cliente_nome }}</td>
+                                <td class="text-capitalize">{{ p.forma_pagamento }}</td>
+                                <td class="text-end fw-bold text-danger">R$ {{ "%.2f"|format(p.valor_total or 0)|replace('.', ',') }}</td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-success me-1" onclick="darBaixaPedido({{ p.id }})">Dar Baixa</button>
+                                    <button class="btn btn-sm btn-outline-success"
+                                            onclick="cobrarWhatsApp('{{ p.cliente_nome }}', '{{ p.cliente_telefone }}', '{{ "%.2f"|format(p.valor_total or 0)|replace(".", ",") }}', {{ p.id }})">
+                                        WhatsApp
+                                    </button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    Nenhuma conta pendente no momento!
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-warning">Alerta de Estoque Baixo</h5>
+                <a href="/produtos" class="btn btn-sm btn-outline-secondary">Estoque</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produto</th>
+                                <th class="text-center">Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in estoque_baixo %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ item.nome }}</div>
+                                    <small class="text-muted">{{ item.marca or '' }}</small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if item.quantidade == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                        {{ item.quantidade }} un.
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted py-4">
+                                    Todos os produtos estão com estoque confortável.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LINHA 4: RANKINGS (PRODUTOS MAIS LUCRATIVOS E MELHORES CLIENTES) -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-primary">Top 5 Produtos Mais Lucrativos</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produto</th>
+                                <th class="text-center">Qtd.</th>
+                                <th class="text-end">Lucro Gerado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prod in top_produtos %}
+                            <tr>
+                                <td class="fw-bold">{{ prod.nome }}</td>
+                                <td class="text-center">{{ prod.qtd_vendida }}</td>
+                                <td class="text-end fw-bold text-success">
+                                    R$ {{ "%.2f"|format(prod.lucro_gerado or 0)|replace('.', ',') }}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">Ainda não há vendas registradas.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-primary">Top 5 Melhores Clientes</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Cliente</th>
+                                <th class="text-center">Pedidos</th>
+                                <th class="text-end">Total Comprado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cli in top_clientes %}
+                            <tr>
+                                <td class="fw-bold">{{ cli.nome }}</td>
+                                <td class="text-center">{{ cli.total_pedidos }}</td>
+                                <td class="text-end fw-bold">
+                                    R$ {{ "%.2f"|format(cli.total_comprado or 0)|replace('.', ',') }}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">Ainda não há vendas registradas.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/historico_pedidos.js"></script>
+{% endblock %}
